@@ -29,7 +29,11 @@ public class HistoryFragment extends Fragment {
 
     static class Item {
         String id, hive, location, grade, colorGrade, shelfLife;
-        long ts; int score; double moisture, ph, tds, temp; boolean adulterated;
+        long ts;
+        int score;
+        double moisture, ph, tds, temp;
+        boolean adulterated;
+        int r = -1, g = -1, b = -1;
     }
 
     private final List<Item> items = new ArrayList<>();
@@ -38,13 +42,19 @@ public class HistoryFragment extends Fragment {
 
     public HistoryFragment() { super(R.layout.fragment_history); }
 
-    @Override public void onViewCreated(@NonNull View v, Bundle b) {
+    @Override
+    public void onViewCreated(@NonNull View v, Bundle b) {
         tvSummary = v.findViewById(R.id.tvSummary);
         RecyclerView rv = v.findViewById(R.id.recycler);
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new Adapter();
         rv.setAdapter(adapter);
-        load();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (adapter != null) load();
     }
 
     private void load() {
@@ -69,6 +79,9 @@ public class HistoryFragment extends Fragment {
                         it.tds = d.getDouble("tds") == null ? 0 : d.getDouble("tds");
                         it.temp = d.getDouble("temp") == null ? 0 : d.getDouble("temp");
                         it.adulterated = Boolean.TRUE.equals(d.getBoolean("adulterated"));
+                        it.r = d.getLong("r") == null ? -1 : d.getLong("r").intValue();
+                        it.g = d.getLong("g") == null ? -1 : d.getLong("g").intValue();
+                        it.b = d.getLong("b") == null ? -1 : d.getLong("b").intValue();
                         sum += it.score;
                         items.add(it);
                     }
@@ -101,11 +114,13 @@ public class HistoryFragment extends Fragment {
             }
         }
 
-        @NonNull @Override public VH onCreateViewHolder(@NonNull ViewGroup p, int t) {
+        @NonNull @Override
+        public VH onCreateViewHolder(@NonNull ViewGroup p, int t) {
             return new VH(LayoutInflater.from(p.getContext()).inflate(R.layout.item_batch, p, false));
         }
 
-        @Override public void onBindViewHolder(@NonNull VH h, int i) {
+        @Override
+        public void onBindViewHolder(@NonNull VH h, int i) {
             Item it = items.get(i);
             h.title.setText(it.hive + (it.location == null || it.location.isEmpty() ? "" : "  •  " + it.location));
             h.date.setText(new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date(it.ts)));
@@ -114,9 +129,11 @@ public class HistoryFragment extends Fragment {
             h.detail.setText(String.format(Locale.US, "Moisture %.1f%%  pH %.2f  TDS %.0f  %.1f°C\n%s  •  Shelf-life: %s%s",
                     it.moisture, it.ph, it.tds, it.temp, it.colorGrade, it.shelfLife,
                     it.adulterated ? "\n⚠ Possible adulteration" : ""));
+            h.itemView.setOnClickListener(v -> BatchDetailActivity.start(requireContext(), it));
             h.itemView.setOnLongClickListener(v -> { confirmDelete(it); return true; });
         }
 
-        @Override public int getItemCount() { return items.size(); }
+        @Override
+        public int getItemCount() { return items.size(); }
     }
 }
