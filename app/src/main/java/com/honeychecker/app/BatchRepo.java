@@ -18,6 +18,9 @@ public class BatchRepo {
         m.put("ph", r.ph);
         m.put("tds", r.tds);
         m.put("temp", r.temp);
+        m.put("r", r.r);
+        m.put("g", r.g);
+        m.put("b", r.b);
         m.put("colorGrade", res.colorGrade);
         m.put("score", res.score);
         m.put("grade", res.grade);
