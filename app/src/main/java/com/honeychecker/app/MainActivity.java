@@ -32,13 +32,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/** Host activity: header + fragment container + bottom navigation. BLE & demo logic methana thiyenawa. */
+
 public class MainActivity extends AppCompatActivity implements BleManager.Listener {
+
+    private static final long SAMPLE_INTERVAL_MS = 4000;
 
     private BleManager ble;
     private SharedViewModel vm;
     private TextView tvStatus, tvHeaderTitle, tvHeaderSub;
-    private boolean connected = false, demoOn = false;
+    private boolean connected = false, sampleOn = false;
     private String lastStatus = "Not connected";
 
     private final List<BluetoothDevice> devices = new ArrayList<>();
@@ -47,11 +49,15 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Random rnd = new Random();
-    private final Runnable demoTick = new Runnable() {
+
+    private double sM = 18.0, sPh = 3.9, sTds = 180, sTemp = 27;
+    private final int sR = 210, sG = 150, sB = 50;
+
+    private final Runnable sampleTick = new Runnable() {
         @Override public void run() {
-            if (!demoOn) return;
-            onReading(fakeReading());
-            handler.postDelayed(this, 1500);
+            if (!sampleOn) return;
+            publish(nextSample());
+            handler.postDelayed(this, SAMPLE_INTERVAL_MS);
         }
     };
 
@@ -73,7 +79,6 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         View header = findViewById(R.id.header);
         BottomNavigationView nav = findViewById(R.id.bottomNav);
 
-        // Android 15+ edge-to-edge walata status bar eka header ekata overlap wenna nethi wenna
         final int padTop = header.getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -87,41 +92,37 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         nav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             Fragment f; String t, s;
-            if (id == R.id.nav_home)         { f = new HomeFragment();     t = "HoneyChecker";          s = "Your honey quality overview"; }
+            if (id == R.id.nav_home)         { f = new HomeFragment();     t = "HoneyChecker";        s = "Your honey quality overview"; }
             else if (id == R.id.nav_quality) { f = new QualityFragment();  t = "Quality Monitoring";  s = "Latest sensor readings"; }
             else if (id == R.id.nav_history) { f = new HistoryFragment();  t = "Batch History";       s = "Saved honey samples"; }
-            else                             { f = new SettingsFragment(); t = "Settings";            s = "Connection & demo mode"; }
+            else                             { f = new SettingsFragment(); t = "Settings";            s = "Device connection"; }
             tvHeaderTitle.setText(t);
             tvHeaderSub.setText(s);
             getSupportFragmentManager().beginTransaction().replace(R.id.container, f).commit();
             return true;
         });
         if (savedInstanceState == null) nav.setSelectedItemId(R.id.nav_home);
+
+        startSample();
     }
 
-    // ---------- Header chip ----------
     private void updateChip() {
-        boolean on = connected || demoOn;
-        tvStatus.setText((on ? "● " : "○ ") + (demoOn ? "Demo mode" : lastStatus));
+        String t;
+        if (connected) t = "● Connected";
+        else if (lastStatus.startsWith("Scanning") || lastStatus.startsWith("Connecting")
+                || lastStatus.startsWith("Connected")) t = "○ " + lastStatus;
+        else if (sampleOn) t = "● Sample data";
+        else t = "○ " + lastStatus;
+        tvStatus.setText(t);
     }
 
     public void onConnectClicked() {
         if (connected) { ble.disconnect(); return; }
-        if (demoOn) setDemo(false);
         if (!ble.isBluetoothOn()) {
             Toast.makeText(this, "Please turn on Bluetooth", Toast.LENGTH_SHORT).show();
             return;
         }
         if (hasPerms()) showScanDialog(); else permLauncher.launch(requiredPerms());
-    }
-
-    public void setDemo(boolean on) {
-        if (demoOn == on) return;
-        if (on && connected) ble.disconnect();
-        demoOn = on;
-        vm.demo.setValue(on);
-        updateChip();
-        if (on) handler.post(demoTick); else handler.removeCallbacks(demoTick);
     }
 
     public void saveBatch() {
@@ -145,18 +146,63 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
                 .setNegativeButton("Cancel", null).show();
     }
 
-    // ---------- BLE callbacks ----------
+
+    private void publish(HoneyReading r) {
+        vm.result.setValue(HoneyAnalyzer.analyze(r));
+        vm.reading.setValue(r);
+    }
+
+    private void startSample() {
+        if (sampleOn) return;
+        sampleOn = true;
+        vm.demo.setValue(true);
+        updateChip();
+        handler.post(sampleTick);
+    }
+
+    private void stopSample() {
+        if (!sampleOn) return;
+        sampleOn = false;
+        vm.demo.setValue(false);
+        handler.removeCallbacks(sampleTick);
+        updateChip();
+    }
+
+    private double clampD(double v, double lo, double hi) { return Math.max(lo, Math.min(hi, v)); }
+    private int clampI(int v) { return Math.max(0, Math.min(255, v)); }
+
+    private HoneyReading nextSample() {
+        sM    = clampD(sM    + (rnd.nextDouble() - 0.5) * 0.6, 16, 22);
+        sPh   = clampD(sPh   + (rnd.nextDouble() - 0.5) * 0.12, 3.4, 4.6);
+        sTds  = clampD(sTds  + (rnd.nextDouble() - 0.5) * 20, 90, 350);
+        sTemp = clampD(sTemp + (rnd.nextDouble() - 0.5) * 0.6, 24, 30);
+        HoneyReading r = new HoneyReading();
+        r.moisture = sM;
+        r.ph = sPh;
+        r.tds = sTds;
+        r.temp = sTemp;
+        r.r = clampI(sR + rnd.nextInt(5) - 2);
+        r.g = clampI(sG + rnd.nextInt(5) - 2);
+        r.b = clampI(sB + rnd.nextInt(5) - 2);
+        return r;
+    }
+
     @Override public void onStatus(String status, boolean isConnected) {
         connected = isConnected;
         lastStatus = status;
         vm.status.setValue(status);
         vm.connected.setValue(isConnected);
+        if (isConnected) stopSample(); else startSample();
         updateChip();
     }
 
     @Override public void onReading(HoneyReading r) {
+
+        publish(r);
+
         vm.result.setValue(HoneyAnalyzer.analyze(r));
         vm.reading.setValue(r);
+
     }
 
     @SuppressLint("MissingPermission")
@@ -191,22 +237,9 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         ble.startScan();
     }
 
-    // ---------- Demo data ----------
-    private HoneyReading fakeReading() {
-        HoneyReading r = new HoneyReading();
-        r.moisture = 16.5 + rnd.nextDouble() * 6;
-        r.ph = 3.4 + rnd.nextDouble() * 1.1;
-        r.tds = 90 + rnd.nextDouble() * 250;
-        r.temp = 25 + rnd.nextDouble() * 4;
-        r.r = 190 + rnd.nextInt(50);
-        r.g = 130 + rnd.nextInt(50);
-        r.b = 30 + rnd.nextInt(40);
-        return r;
-    }
-
     @Override protected void onDestroy() {
         super.onDestroy();
-        handler.removeCallbacks(demoTick);
+        handler.removeCallbacks(sampleTick);
         ble.disconnect();
     }
 }

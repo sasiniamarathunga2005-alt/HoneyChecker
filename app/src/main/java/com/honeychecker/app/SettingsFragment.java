@@ -9,8 +9,6 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.material.switchmaterial.SwitchMaterial;
-
 public class SettingsFragment extends Fragment {
 
     public SettingsFragment() { super(R.layout.fragment_settings); }
@@ -20,14 +18,16 @@ public class SettingsFragment extends Fragment {
         MainActivity act = (MainActivity) requireActivity();
 
         TextView tvConn = v.findViewById(R.id.tvConnStatus);
+        TextView tvMode = v.findViewById(R.id.tvDataMode);
         Button btn = v.findViewById(R.id.btnConnect);
-        SwitchMaterial sw = v.findViewById(R.id.swDemo);
 
         btn.setOnClickListener(x -> act.onConnectClicked());
-        sw.setOnCheckedChangeListener((c, on) -> act.setDemo(on));
 
         vm.status.observe(getViewLifecycleOwner(), tvConn::setText);
         vm.connected.observe(getViewLifecycleOwner(), c -> btn.setText(c ? "Disconnect" : "Connect to device"));
-        vm.demo.observe(getViewLifecycleOwner(), d -> { if (sw.isChecked() != d) sw.setChecked(d); });
+
+        vm.demo.observe(getViewLifecycleOwner(), sample -> tvMode.setText(sample
+                ? "Showing SAMPLE data (no device connected)"
+                : "Showing LIVE data from the ESP32"));
     }
 }
