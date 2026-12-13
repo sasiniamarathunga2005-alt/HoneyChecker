@@ -22,7 +22,6 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** History list eke batch ekak tap kalama open wena detail screen eka. */
 public class BatchDetailActivity extends AppCompatActivity {
 
     static void start(Context c, HistoryFragment.Item it) {
@@ -69,7 +68,6 @@ public class BatchDetailActivity extends AppCompatActivity {
         final int r = in.getIntExtra("r", -1), g = in.getIntExtra("g", -1), bl = in.getIntExtra("b", -1);
         final String date = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date(ts));
 
-        // Edge-to-edge (Android 15+) walata status bar eka header ekata overlap wenna nethi wenna
         View header = findViewById(R.id.header);
         final int padTop = header.getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root), (v, insets) -> {
@@ -123,7 +121,6 @@ public class BatchDetailActivity extends AppCompatActivity {
             tvRgb.setText("Colour sample not saved for this batch");
         }
 
-        // ---- Shelf-life (advice eka moisture eken anuwa) ----
         HoneyReading fake = new HoneyReading();
         fake.moisture = moisture; fake.ph = ph; fake.tds = tds; fake.temp = temp;
         fake.r = r >= 0 ? r : 180; fake.g = g >= 0 ? g : 130; fake.b = bl >= 0 ? bl : 50;
