@@ -35,7 +35,18 @@ import java.util.Random;
 
 public class MainActivity extends AppCompatActivity implements BleManager.Listener {
 
+
     private static final long SAMPLE_INTERVAL_MS = 4000;
+    private static final int TICKS_PER_SCENARIO = 4;
+
+
+    private static final double[][] SCENARIOS = {
+            {17.5, 3.9, 180, 27, 210, 150, 50},
+            {20.5, 4.4,  90, 28, 225, 175, 80},
+            {22.5, 4.9,  35, 28, 245, 235, 200}
+    };
+    private final double[] cur = SCENARIOS[0].clone();
+    private int tick = 0;
 
     private BleManager ble;
     private SharedViewModel vm;
@@ -49,9 +60,6 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Random rnd = new Random();
-
-    private double sM = 18.0, sPh = 3.9, sTds = 180, sTemp = 27;
-    private final int sR = 210, sG = 150, sB = 50;
 
     private final Runnable sampleTick = new Runnable() {
         @Override public void run() {
@@ -78,6 +86,7 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         tvHeaderSub = findViewById(R.id.tvHeaderSub);
         View header = findViewById(R.id.header);
         BottomNavigationView nav = findViewById(R.id.bottomNav);
+
 
         final int padTop = header.getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root), (v, insets) -> {
@@ -106,6 +115,7 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         startSample();
     }
 
+
     private void updateChip() {
         String t;
         if (connected) t = "● Connected";
@@ -115,6 +125,7 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         else t = "○ " + lastStatus;
         tvStatus.setText(t);
     }
+
 
     public void onConnectClicked() {
         if (connected) { ble.disconnect(); return; }
@@ -152,6 +163,7 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         vm.reading.setValue(r);
     }
 
+
     private void startSample() {
         if (sampleOn) return;
         sampleOn = true;
@@ -168,22 +180,24 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         updateChip();
     }
 
-    private double clampD(double v, double lo, double hi) { return Math.max(lo, Math.min(hi, v)); }
     private int clampI(int v) { return Math.max(0, Math.min(255, v)); }
 
+
     private HoneyReading nextSample() {
-        sM    = clampD(sM    + (rnd.nextDouble() - 0.5) * 0.6, 16, 22);
-        sPh   = clampD(sPh   + (rnd.nextDouble() - 0.5) * 0.12, 3.4, 4.6);
-        sTds  = clampD(sTds  + (rnd.nextDouble() - 0.5) * 20, 90, 350);
-        sTemp = clampD(sTemp + (rnd.nextDouble() - 0.5) * 0.6, 24, 30);
+        double[] target = SCENARIOS[(tick / TICKS_PER_SCENARIO) % SCENARIOS.length];
+        tick++;
+        double[] jitter = {0.25, 0.05, 8, 0.3, 3, 3, 3};
+        for (int i = 0; i < cur.length; i++) {
+            cur[i] += (target[i] - cur[i]) * 0.6 + (rnd.nextDouble() - 0.5) * jitter[i];
+        }
         HoneyReading r = new HoneyReading();
-        r.moisture = sM;
-        r.ph = sPh;
-        r.tds = sTds;
-        r.temp = sTemp;
-        r.r = clampI(sR + rnd.nextInt(5) - 2);
-        r.g = clampI(sG + rnd.nextInt(5) - 2);
-        r.b = clampI(sB + rnd.nextInt(5) - 2);
+        r.moisture = cur[0];
+        r.ph = cur[1];
+        r.tds = cur[2];
+        r.temp = cur[3];
+        r.r = clampI((int) Math.round(cur[4]));
+        r.g = clampI((int) Math.round(cur[5]));
+        r.b = clampI((int) Math.round(cur[6]));
         return r;
     }
 
@@ -197,12 +211,7 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
     }
 
     @Override public void onReading(HoneyReading r) {
-
         publish(r);
-
-        vm.result.setValue(HoneyAnalyzer.analyze(r));
-        vm.reading.setValue(r);
-
     }
 
     @SuppressLint("MissingPermission")
@@ -213,7 +222,6 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         scanAdapter.notifyDataSetChanged();
     }
 
-    // ---------- Permissions & scan dialog ----------
     private String[] requiredPerms() {
         if (Build.VERSION.SDK_INT >= 31)
             return new String[]{Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT};

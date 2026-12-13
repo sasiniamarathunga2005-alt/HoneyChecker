@@ -51,7 +51,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-
+        <!-- Data source -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -60,51 +60,10 @@
             app:cardCornerRadius="18dp"
             app:cardElevation="2dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Data source"
-                    android:textColor="@color/honey_text"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-
-                <TextView
-                    android:id="@+id/tvDataMode"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Showing SAMPLE data (no device connected)"
-                    android:textColor="@color/honey_dark"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Fake sensor data "
-                        android:textColor="@color/honey_sub"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Until a device is connected, the app shows sample values so you can test the screens. Once the ESP32 connects, real sensor readings replace them."
-                    android:textColor="@color/honey_sub"
-                    android:textSize="12sp" />
-            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-
+        <!-- Purity info -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -121,5 +80,6 @@
                 android:textColor="@color/honey_text"
                 android:textSize="13sp" />
         </com.google.android.material.card.MaterialCardView>
+
     </LinearLayout>
 </ScrollView>
