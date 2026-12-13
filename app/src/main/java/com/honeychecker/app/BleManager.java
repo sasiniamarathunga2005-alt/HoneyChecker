@@ -10,7 +10,7 @@ import android.os.ParcelUuid;
 
 import org.json.JSONException;
 
-@SuppressLint("MissingPermission")   // permissions MainActivity eke check karala thiyenawa
+@SuppressLint("MissingPermission")
 public class BleManager {
 
     public interface Listener {
