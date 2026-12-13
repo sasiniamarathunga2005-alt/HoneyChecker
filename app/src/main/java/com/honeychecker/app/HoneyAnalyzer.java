@@ -2,10 +2,10 @@ package com.honeychecker.app;
 
 import android.graphics.Color;
 
-/** Purity score, adulteration, colour grade, shelf-life. Thresholds okkoma methana - calibrate karanna puluwan. */
+
 public class HoneyAnalyzer {
 
-    /** v<=a or v>=d -> 0 ; b..c -> 100 ; a..b & c..d linear ramp */
+
     private static double trap(double v, double a, double b, double c, double d) {
         if (v <= a || v >= d) return 0;
         if (v < b) return 100 * (v - a) / (b - a);
@@ -68,27 +68,27 @@ public class HoneyAnalyzer {
         if (m <= 17) {
             res.shelfLife = "24+ months";
             res.adviceEn = "Store in an airtight glass jar in a cool, dry place.";
-            res.adviceSi = "වාතය රිංගීමට නොහැකි වීදුරු බඳුනක සිසිල්, වියළි තැනක තබන්න.";
+
         } else if (m <= 18) {
             res.shelfLife = "18-24 months";
             res.adviceEn = "Store in an airtight glass jar in a cool, dry place.";
-            res.adviceSi = "වාතය රිංගීමට නොහැකි වීදුරු බඳුනක සිසිල්, වියළි තැනක තබන්න.";
+
         } else if (m <= 19) {
             res.shelfLife = "12-18 months";
             res.adviceEn = "Store in a cool dry place. Keep the lid tightly closed.";
-            res.adviceSi = "සිසිල්, වියළි තැනක තබා පියන තදින් වසන්න.";
+
         } else if (m <= 20) {
             res.shelfLife = "6-12 months";
             res.adviceEn = "Store in a cool dry place or refrigerate.";
-            res.adviceSi = "ශීතකරණයේ හෝ සිසිල්, වියළි තැනක තබන්න.";
+
         } else if (m <= 21) {
             res.shelfLife = "2-6 months";
             res.adviceEn = "Refrigerate and use soon. Fermentation risk.";
-            res.adviceSi = "ශීතකරණයේ තබා ඉක්මනින් පරිභෝජනය කරන්න. පැසීමේ අවදානමක් ඇත.";
+
         } else {
             res.shelfLife = "Less than 2 months";
             res.adviceEn = "High fermentation risk. Do not store long; not suitable to sell as pure honey.";
-            res.adviceSi = "පැසීමේ අධික අවදානමක්. දිගු කාලයක් තබා නොගන්න; පිරිසිදු මී පැණි ලෙස විකිණීමට සුදුසු නැත.";
+
         }
         return res;
     }
