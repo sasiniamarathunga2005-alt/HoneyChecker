@@ -24,7 +24,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/** Kalin HistoryActivity eka thibba eka. Dan bottom nav tab ekak. */
+
 public class HistoryFragment extends Fragment {
 
     static class Item {
