@@ -105,7 +105,6 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         tvStatus.setText((on ? "● " : "○ ") + (demoOn ? "Demo mode" : lastStatus));
     }
 
-    // ---------- Fragments walata call karanna puluwan methods ----------
     public void onConnectClicked() {
         if (connected) { ble.disconnect(); return; }
         if (demoOn) setDemo(false);
@@ -156,7 +155,7 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
     }
 
     @Override public void onReading(HoneyReading r) {
-        vm.result.setValue(HoneyAnalyzer.analyze(r));   // result mulin, passe reading
+        vm.result.setValue(HoneyAnalyzer.analyze(r));
         vm.reading.setValue(r);
     }
 
