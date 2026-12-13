@@ -197,7 +197,12 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
     }
 
     @Override public void onReading(HoneyReading r) {
+
         publish(r);
+
+        vm.result.setValue(HoneyAnalyzer.analyze(r));
+        vm.reading.setValue(r);
+
     }
 
     @SuppressLint("MissingPermission")
