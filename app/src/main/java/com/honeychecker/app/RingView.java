@@ -5,7 +5,6 @@ import android.graphics.*;
 import android.util.AttributeSet;
 import android.view.View;
 
-/** Purity score ring (reference design eke "60%" ring eka wage). */
 public class RingView extends View {
     private final Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fg = new Paint(Paint.ANTI_ALIAS_FLAG);
