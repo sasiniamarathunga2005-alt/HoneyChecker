@@ -82,7 +82,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Fake sensor data (ESP32 nathuwa test karanna)"
+                        android:text="Fake sensor data "
                         android:textColor="@color/honey_sub"
                         android:textSize="12sp" />
                 </LinearLayout>
