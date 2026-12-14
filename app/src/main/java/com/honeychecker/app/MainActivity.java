@@ -32,13 +32,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-
 public class MainActivity extends AppCompatActivity implements BleManager.Listener {
-
 
     private static final long SAMPLE_INTERVAL_MS = 4000;
     private static final int TICKS_PER_SCENARIO = 4;
-
 
     private static final double[][] SCENARIOS = {
             {17.5, 3.9, 180, 27, 210, 150, 50},
@@ -87,7 +84,6 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         View header = findViewById(R.id.header);
         BottomNavigationView nav = findViewById(R.id.bottomNav);
 
-
         final int padTop = header.getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -115,7 +111,6 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         startSample();
     }
 
-
     private void updateChip() {
         String t;
         if (connected) t = "● Connected";
@@ -125,7 +120,6 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         else t = "○ " + lastStatus;
         tvStatus.setText(t);
     }
-
 
     public void onConnectClicked() {
         if (connected) { ble.disconnect(); return; }
@@ -157,12 +151,10 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
                 .setNegativeButton("Cancel", null).show();
     }
 
-
     private void publish(HoneyReading r) {
         vm.result.setValue(HoneyAnalyzer.analyze(r));
         vm.reading.setValue(r);
     }
-
 
     private void startSample() {
         if (sampleOn) return;
@@ -181,7 +173,6 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
     }
 
     private int clampI(int v) { return Math.max(0, Math.min(255, v)); }
-
 
     private HoneyReading nextSample() {
         double[] target = SCENARIOS[(tick / TICKS_PER_SCENARIO) % SCENARIOS.length];
@@ -211,6 +202,7 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
     }
 
     @Override public void onReading(HoneyReading r) {
+        if (sampleOn) stopSample();
         publish(r);
     }
 
@@ -218,7 +210,8 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
     @Override public void onDeviceFound(BluetoothDevice dev) {
         if (devices.contains(dev) || scanAdapter == null) return;
         devices.add(dev);
-        names.add(dev.getName() + "\n" + dev.getAddress());
+        String devName = dev.getName() != null ? dev.getName() : "Unknown device";
+        names.add(devName + "\n" + dev.getAddress());
         scanAdapter.notifyDataSetChanged();
     }
 
