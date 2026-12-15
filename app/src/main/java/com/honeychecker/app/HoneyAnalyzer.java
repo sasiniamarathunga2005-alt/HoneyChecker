@@ -2,7 +2,7 @@ package com.honeychecker.app;
 
 import android.graphics.Color;
 
-/** Purity score, adulteration, colour grade, shelf-life. Thresholds okkoma methana - calibrate karanna puluwan. */
+
 public class HoneyAnalyzer {
 
     /** v<=a or v>=d -> 0 ; b..c -> 100 ; a..b & c..d linear ramp */
@@ -29,18 +29,22 @@ public class HoneyAnalyzer {
         double lum = 0.299 * x.r + 0.587 * x.g + 0.114 * x.b;
 
         // ---- Sub scores (0-100) ----
-        double sMoist = trap(x.moisture, 10, 14, 18.5, 23);
-        double sPh    = trap(x.ph, 3.0, 3.4, 4.5, 5.2);
-        double sTds   = trap(x.tds, 20, 60, 400, 700);
+        double sMoist = trap(x.moisture, HoneyRanges.MOISTURE_MIN - 4, HoneyRanges.MOISTURE_MIN,
+                HoneyRanges.MOISTURE_MAX - 1.5, HoneyRanges.MOISTURE_MAX + 3);
+        double sPh    = trap(x.ph, HoneyRanges.PH_MIN - 0.4, HoneyRanges.PH_MIN,
+                HoneyRanges.PH_MAX, HoneyRanges.PH_MAX + 0.6);
+        double sTds   = trap(x.tds, HoneyRanges.TDS_MIN - 20, HoneyRanges.TDS_MIN,
+                HoneyRanges.TDS_MAX, HoneyRanges.TDS_MAX + 300);
         double sColor = trap(lum, 20, 50, 200, 245);
-        double sTemp  = trap(x.temp, 10, 20, 32, 45);
+        double sTemp  = trap(x.temp, HoneyRanges.TEMP_MIN - 10, HoneyRanges.TEMP_MIN,
+                HoneyRanges.TEMP_MAX, HoneyRanges.TEMP_MAX + 10);
 
         int score = (int) Math.round(sMoist * 0.35 + sPh * 0.20 + sTds * 0.25 + sColor * 0.10 + sTemp * 0.10);
 
         // ---- Adulteration rules ----
         int flags = 0;
-        if (x.ph < 3.2 || x.ph > 4.8) flags++;
-        if (x.tds < 30 || x.tds > 800) flags++;
+        if (x.ph < HoneyRanges.PH_MIN - 0.1 || x.ph > HoneyRanges.PH_MAX + 0.2) flags++;
+        if (x.tds < HoneyRanges.TDS_MIN / 2 || x.tds > HoneyRanges.TDS_MAX * 2) flags++;
         if (lum > 240) flags++;   // too clear -> sugar syrup
         boolean danger = x.moisture > 21 || flags >= 2 || (x.moisture > 20 && flags >= 1);
 
@@ -68,27 +72,27 @@ public class HoneyAnalyzer {
         if (m <= 17) {
             res.shelfLife = "24+ months";
             res.adviceEn = "Store in an airtight glass jar in a cool, dry place.";
-            res.adviceSi = "වාතය රිංගීමට නොහැකි වීදුරු බඳුනක සිසිල්, වියළි තැනක තබන්න.";
+
         } else if (m <= 18) {
             res.shelfLife = "18-24 months";
             res.adviceEn = "Store in an airtight glass jar in a cool, dry place.";
-            res.adviceSi = "වාතය රිංගීමට නොහැකි වීදුරු බඳුනක සිසිල්, වියළි තැනක තබන්න.";
+
         } else if (m <= 19) {
             res.shelfLife = "12-18 months";
             res.adviceEn = "Store in a cool dry place. Keep the lid tightly closed.";
-            res.adviceSi = "සිසිල්, වියළි තැනක තබා පියන තදින් වසන්න.";
+
         } else if (m <= 20) {
             res.shelfLife = "6-12 months";
             res.adviceEn = "Store in a cool dry place or refrigerate.";
-            res.adviceSi = "ශීතකරණයේ හෝ සිසිල්, වියළි තැනක තබන්න.";
+
         } else if (m <= 21) {
             res.shelfLife = "2-6 months";
             res.adviceEn = "Refrigerate and use soon. Fermentation risk.";
-            res.adviceSi = "ශීතකරණයේ තබා ඉක්මනින් පරිභෝජනය කරන්න. පැසීමේ අවදානමක් ඇත.";
+
         } else {
             res.shelfLife = "Less than 2 months";
             res.adviceEn = "High fermentation risk. Do not store long; not suitable to sell as pure honey.";
-            res.adviceSi = "පැසීමේ අධික අවදානමක්. දිගු කාලයක් තබා නොගන්න; පිරිසිදු මී පැණි ලෙස විකිණීමට සුදුසු නැත.";
+
         }
         return res;
     }
