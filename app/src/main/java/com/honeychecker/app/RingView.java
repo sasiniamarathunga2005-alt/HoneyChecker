@@ -16,15 +16,11 @@ public class RingView extends View {
     private boolean has = false;
     private String sub = "";
 
-    public RingView(Context c) { super(c); init();
-    }
-    public RingView(Context c, AttributeSet a) { super(c, a); init();
-    }
+    public RingView(Context c) { super(c); init(); }
+    public RingView(Context c, AttributeSet a) { super(c, a); init(); }
 
-    private void init()
-    {
-        for (Paint p : new Paint[]{bg, fg})
-        {
+    private void init() {
+        for (Paint p : new Paint[]{bg, fg}) {
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeCap(Paint.Cap.ROUND);
         }
