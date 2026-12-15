@@ -43,7 +43,8 @@ public class HomeFragment extends Fragment {
 
         v.findViewById(R.id.btnSave).setOnClickListener(x -> ((MainActivity) requireActivity()).saveBatch());
 
-        vm.reading.observe(getViewLifecycleOwner(), r -> {
+        vm.reading.observe(getViewLifecycleOwner(), r ->
+        {
             HoneyResult res = vm.result.getValue();
             if (r == null || res == null) return;
 
@@ -72,5 +73,6 @@ public class HomeFragment extends Fragment {
         });
     }
 
-    private int clamp(int x) { return Math.max(0, Math.min(255, x)); }
+    private int clamp(int x) { return Math.max(0, Math.min(255, x));
+    }
 }
