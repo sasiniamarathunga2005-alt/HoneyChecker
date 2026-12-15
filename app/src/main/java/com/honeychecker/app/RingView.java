@@ -16,11 +16,15 @@ public class RingView extends View {
     private boolean has = false;
     private String sub = "";
 
-    public RingView(Context c) { super(c); init(); }
-    public RingView(Context c, AttributeSet a) { super(c, a); init(); }
+    public RingView(Context c) { super(c); init();
+    }
+    public RingView(Context c, AttributeSet a) { super(c, a); init();
+    }
 
-    private void init() {
-        for (Paint p : new Paint[]{bg, fg}) {
+    private void init()
+    {
+        for (Paint p : new Paint[]{bg, fg})
+        {
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeCap(Paint.Cap.ROUND);
         }
@@ -33,7 +37,8 @@ public class RingView extends View {
         small.setColor(Color.parseColor("#8A6D3B"));
     }
 
-    public void set(int percent, String sub, int color) {
+    public void set(int percent, String sub, int color)
+    {
         this.percent = Math.max(0, Math.min(100, percent));
         this.sub = sub;
         fg.setColor(color);
@@ -41,7 +46,8 @@ public class RingView extends View {
         invalidate();
     }
 
-    @Override protected void onDraw(Canvas c) {
+    @Override protected void onDraw(Canvas c)
+    {
         float d = getResources().getDisplayMetrics().density;
         float stroke = 12 * d;
         bg.setStrokeWidth(stroke);
