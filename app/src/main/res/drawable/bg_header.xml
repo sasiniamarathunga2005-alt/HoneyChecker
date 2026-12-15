@@ -3,8 +3,10 @@
     <gradient
         android:angle="315"
         android:endColor="@color/honey_header_end"
-        android:startColor="@color/honey_header_start" />
+        android:startColor="@color/honey_header_start"
+        />
     <corners
         android:bottomLeftRadius="28dp"
-        android:bottomRightRadius="28dp" />
+        android:bottomRightRadius="28dp"
+        />
 </shape>
