@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "867067144514",
+    "project_id": "honeycheck-c0504",
+    "storage_bucket": "honeycheck-c0504.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:867067144514:android:d0abf43e7f0acb66f540db",
+        "android_client_info": {
+          "package_name": "com.honeycheck.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCDG5xPinGl9qYMbf3ysZM0sKK4vTwZr94"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:867067144514:android:ee3b17d7b0f2b162f540db",
+        "android_client_info": {
+          "package_name": "com.honeychecker.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCDG5xPinGl9qYMbf3ysZM0sKK4vTwZr94"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

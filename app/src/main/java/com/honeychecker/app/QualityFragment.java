@@ -46,6 +46,11 @@ public class QualityFragment extends Fragment
         });
     }
 
+
     private int clamp(int x) { return Math.max(0, Math.min(255, x));
     }
 }
+
+    private int clamp(int x) { return Math.max(0, Math.min(255, x)); }
+}
+

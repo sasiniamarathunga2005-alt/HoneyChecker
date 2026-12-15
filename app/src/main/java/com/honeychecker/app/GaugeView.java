@@ -7,7 +7,6 @@ import android.view.View;
 
 import java.util.Locale;
 
-/** Simple arc gauge. Value "ok range" ekata athule nam green, nathnam red. */
 public class GaugeView extends View {
     private final Paint arcBg = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint arcFg = new Paint(Paint.ANTI_ALIAS_FLAG);
