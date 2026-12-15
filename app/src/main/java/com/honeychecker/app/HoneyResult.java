@@ -7,6 +7,6 @@ public class HoneyResult {
     public String colorGrade;    // Water White ... Dark Amber
     public int alertLevel;       // 0 = ok, 1 = caution, 2 = danger
     public String alertText = "";
-    public String shelfLife;     // "18-24 months"
+    public String shelfLife;
     public String adviceEn, adviceSi;
 }
