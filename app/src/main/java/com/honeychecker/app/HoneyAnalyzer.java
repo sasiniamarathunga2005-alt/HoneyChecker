@@ -5,7 +5,7 @@ import android.graphics.Color;
 
 public class HoneyAnalyzer {
 
-    /** v<=a or v>=d -> 0 ; b..c -> 100 ; a..b & c..d linear ramp */
+
     private static double trap(double v, double a, double b, double c, double d) {
         if (v <= a || v >= d) return 0;
         if (v < b) return 100 * (v - a) / (b - a);
