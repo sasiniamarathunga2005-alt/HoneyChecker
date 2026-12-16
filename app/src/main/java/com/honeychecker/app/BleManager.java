@@ -13,7 +13,8 @@ import org.json.JSONException;
 @SuppressLint("MissingPermission")
 public class BleManager {
 
-    public interface Listener {
+    public interface Listener
+    {
         void onStatus(String status, boolean connected);
         void onReading(HoneyReading reading);
         void onDeviceFound(BluetoothDevice device);
@@ -27,7 +28,8 @@ public class BleManager {
     private boolean scanning = false;
     private final StringBuilder buf = new StringBuilder();
 
-    public BleManager(Context ctx, Listener l) {
+    public BleManager(Context ctx, Listener l)
+    {
         this.ctx = ctx;
         this.listener = l;
         BluetoothManager bm = (BluetoothManager) ctx.getSystemService(Context.BLUETOOTH_SERVICE);
@@ -58,7 +60,8 @@ public class BleManager {
         main.postDelayed(this::stopScan, 12000);
     }
 
-    public void stopScan() {
+    public void stopScan()
+    {
         if (!scanning) return;
         scanning = false;
         BluetoothLeScanner sc = adapter.getBluetoothLeScanner();
@@ -82,7 +85,8 @@ public class BleManager {
             if (newState == BluetoothProfile.STATE_CONNECTED) {
                 main.post(() -> listener.onStatus("Connected - setting up...", false));
                 g.discoverServices();
-            } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+            } else if (newState == BluetoothProfile.STATE_DISCONNECTED)
+            {
                 g.close();
                 gatt = null;
                 main.post(() -> listener.onStatus("Disconnected", false));
@@ -108,13 +112,14 @@ public class BleManager {
             main.post(() -> listener.onStatus("Connected", true));
         }
 
-        // Android 13+ wala default implementation meka call karanawa, ewage eka hari
+
         @Override public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c) {
             handleData(c.getValue());
         }
     };
 
-    private void handleData(byte[] data) {
+    private void handleData(byte[] data)
+    {
         if (data == null) return;
         buf.append(new String(data));
         int end;
