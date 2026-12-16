@@ -1,6 +1,7 @@
 package com.honeychecker.app;
 
-public class HoneyResult {
+public class HoneyResult
+{
     public int score;            // 0-100
     public String grade;         // A, B, C, Fail
     public int gradeColor;       // UI colour
