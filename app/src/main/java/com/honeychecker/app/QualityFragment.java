@@ -25,7 +25,7 @@ public class QualityFragment extends Fragment {
         MaterialCardView swatch = v.findViewById(R.id.swatch);
         TextView tvColor = v.findViewById(R.id.tvColor);
 
-        // label, unit, min, max, okFrom, okTo
+        // label, unit, min, max, okFrom, okT
         gMoisture.setup("Moisture", "%", 10, 30, 14, 20);
         gPh.setup("pH", "", 2, 7, 3.4f, 4.5f);
         gTds.setup("TDS", "ppm", 0, 800, 60, 400);
