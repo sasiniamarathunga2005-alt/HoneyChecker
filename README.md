@@ -26,11 +26,11 @@ bool oldDeviceConnected = false;
 const int DRY_VALUE = 3900;
 const int WET_VALUE = 2000;
 
-// --- 2. Your Calibrated pH Sensor Values ---
+// --- 2.  Calibrated pH Sensor Values ---
 const float V_pH7 = 3.09;     // Voltage obtained in pH 6.86 solution
 const float slope = 0.1315;   // (3.48V - 2.80V) / (9.18 - 4.01)
 
-// --- 3. Your Calibrated TDS Sensor Value ---
+// --- 3.  Calibrated TDS Sensor Value ---
 const float kValue = 1.1;    
 
 // --- Objects ---
