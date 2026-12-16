@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="honey_header_start">#F5A000</color>
+    <color name="honey_header_end">#B96A00</color>
+    <color name="honey_bg">#FFF8E7</color>
+    <color name="honey_accent">#F59E0B</color>
+    <color name="honey_light">#FFE8B0</color>
+    <color name="honey_text">#4A3000</color>
+    <color name="honey_sub">#8A6D3B</color>
+    <color name="honey_dark">#B96A00</color>
+    <color name="honey_inactive">#A8977A</color>
+    <color name="honey_card">#FFFFFF</color>
+</resources>

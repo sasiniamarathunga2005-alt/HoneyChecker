@@ -1,9 +1,9 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.HoneyChecker" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<resources>
+    <style name="Theme.HoneyCheck" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/honey_accent</item>
+        <item name="colorOnPrimary">@color/honey_text</item>
+        <item name="colorSecondaryContainer">@color/honey_light</item>
+        <item name="android:statusBarColor">@color/honey_header_start</item>
+        <item name="android:windowBackground">@color/honey_bg</item>
     </style>
-
-    <style name="Theme.HoneyChecker" parent="Base.Theme.HoneyChecker" />
 </resources>
