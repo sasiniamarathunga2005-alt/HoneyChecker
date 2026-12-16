@@ -5,6 +5,7 @@ import android.graphics.*;
 import android.util.AttributeSet;
 import android.view.View;
 
+
 public class RingView extends View {
     private final Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fg = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -32,7 +33,8 @@ public class RingView extends View {
         small.setColor(Color.parseColor("#8A6D3B"));
     }
 
-    public void set(int percent, String sub, int color) {
+    public void set(int percent, String sub, int color)
+    {
         this.percent = Math.max(0, Math.min(100, percent));
         this.sub = sub;
         fg.setColor(color);
@@ -40,7 +42,8 @@ public class RingView extends View {
         invalidate();
     }
 
-    @Override protected void onDraw(Canvas c) {
+    @Override protected void onDraw(Canvas c)
+    {
         float d = getResources().getDisplayMetrics().density;
         float stroke = 12 * d;
         bg.setStrokeWidth(stroke);

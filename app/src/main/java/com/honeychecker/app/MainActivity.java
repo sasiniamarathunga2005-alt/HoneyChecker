@@ -28,19 +28,44 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
-
+/**
+ * Host activity: header + fragment container + bottom navigation.
+ * Device connect wela nethnam SAMPLE data (scenarios 3k) pennanawa.
+ * ESP32 eken real data awama sample data nawathinawa, disconnect unama ayeth sample data enawa.
+ */
 public class MainActivity extends AppCompatActivity implements BleManager.Listener {
 
-    private static final long SAMPLE_INTERVAL_MS = 4000;
+    // ---- Sample data: scenarios 3k ----
+    private static final long SAMPLE_INTERVAL_MS = 4000;   // wenas wena welawa (ms). 4000 = sekan 4k
+    private static final int TICKS_PER_SCENARIO = 4;       // scenario ekak tick 4k wage pennanawa
+
+    // moisture, pH, TDS, temp, R, G, B
+    private static final double[][] SCENARIOS = {
+            {17.5, 3.9, 180, 27, 210, 150, 50},    // 1) Pure honey            -> Grade A
+            {20.5, 4.4,  90, 28, 225, 175, 80},    // 2) Borderline            -> Grade B + yellow caution
+            {22.5, 4.9,  35, 28, 245, 235, 200}    // 3) Adulterated / watery  -> Fail + red warning
+    };
+    private final double[] cur = SCENARIOS[0].clone();
+    private int tick = 0;
+
+    // ---- Real data smoothing: kalin readings 7k eke median (gauges jump wenna eka adu karanna) ----
+    private static final int SMOOTH_N = 7;
+    private final ArrayDeque<HoneyReading> window = new ArrayDeque<>();
 
     private BleManager ble;
     private SharedViewModel vm;
     private TextView tvStatus, tvHeaderTitle, tvHeaderSub;
-    private boolean connected = false, sampleOn = false;
+
+    private boolean connected = false;     // BLE fully connected (notifications on)
+    private boolean liveActive = false;    // real data mode (connected ho reading awa) -> sample data off
+    private boolean gotLive = false;       // ESP32 eken real reading ekak awada
+    private boolean sampleOn = false;
     private String lastStatus = "Not connected";
 
     private final List<BluetoothDevice> devices = new ArrayList<>();
@@ -50,12 +75,9 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Random rnd = new Random();
 
-    private double sM = 18.0, sPh = 3.9, sTds = 180, sTemp = 27;
-    private final int sR = 210, sG = 150, sB = 50;
-
     private final Runnable sampleTick = new Runnable() {
         @Override public void run() {
-            if (!sampleOn) return;
+            if (!sampleOn || liveActive) return;
             publish(nextSample());
             handler.postDelayed(this, SAMPLE_INTERVAL_MS);
         }
@@ -79,6 +101,7 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         View header = findViewById(R.id.header);
         BottomNavigationView nav = findViewById(R.id.bottomNav);
 
+        // Android 15+ edge-to-edge walata status bar eka header ekata overlap wenna nethi wenna
         final int padTop = header.getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -103,12 +126,14 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         });
         if (savedInstanceState == null) nav.setSelectedItemId(R.id.nav_home);
 
-        startSample();
+        startSample();   // app eka open unama sample data pennanna patan gannawa
     }
 
+    // ---------- Header chip ----------
     private void updateChip() {
         String t;
-        if (connected) t = "● Connected";
+        if (connected && !gotLive) t = "● Waiting for data";
+        else if (connected || liveActive) t = "● Connected";
         else if (lastStatus.startsWith("Scanning") || lastStatus.startsWith("Connecting")
                 || lastStatus.startsWith("Connected")) t = "○ " + lastStatus;
         else if (sampleOn) t = "● Sample data";
@@ -116,6 +141,7 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
         tvStatus.setText(t);
     }
 
+    // ---------- Fragments walata call karanna puluwan methods ----------
     public void onConnectClicked() {
         if (connected) { ble.disconnect(); return; }
         if (!ble.isBluetoothOn()) {
@@ -146,70 +172,113 @@ public class MainActivity extends AppCompatActivity implements BleManager.Listen
                 .setNegativeButton("Cancel", null).show();
     }
 
-
+    // ---------- Data publish ----------
     private void publish(HoneyReading r) {
-        vm.result.setValue(HoneyAnalyzer.analyze(r));
+        vm.result.setValue(HoneyAnalyzer.analyze(r));   // result mulin, passe reading
         vm.reading.setValue(r);
     }
 
+    // ---------- Sample data (device nathi welawata) ----------
     private void startSample() {
-        if (sampleOn) return;
+        if (sampleOn || liveActive) return;      // real data thiyenakota sample patan ganna epa
         sampleOn = true;
-        vm.demo.setValue(true);
+        vm.demo.setValue(true);                  // "demo" LiveData = "sample data on"
         updateChip();
         handler.post(sampleTick);
     }
 
     private void stopSample() {
+        handler.removeCallbacks(sampleTick);     // pending tick eka hari cancel karanna
         if (!sampleOn) return;
         sampleOn = false;
         vm.demo.setValue(false);
-        handler.removeCallbacks(sampleTick);
         updateChip();
     }
 
-    private double clampD(double v, double lo, double hi) { return Math.max(lo, Math.min(hi, v)); }
     private int clampI(int v) { return Math.max(0, Math.min(255, v)); }
 
+    /** Scenario 3k athara wenas wenawa. Value eka podi podi target ekata yanawa. */
     private HoneyReading nextSample() {
-        sM    = clampD(sM    + (rnd.nextDouble() - 0.5) * 0.6, 16, 22);
-        sPh   = clampD(sPh   + (rnd.nextDouble() - 0.5) * 0.12, 3.4, 4.6);
-        sTds  = clampD(sTds  + (rnd.nextDouble() - 0.5) * 20, 90, 350);
-        sTemp = clampD(sTemp + (rnd.nextDouble() - 0.5) * 0.6, 24, 30);
+        double[] target = SCENARIOS[(tick / TICKS_PER_SCENARIO) % SCENARIOS.length];
+        tick++;
+        double[] jitter = {0.25, 0.05, 8, 0.3, 3, 3, 3};
+        for (int i = 0; i < cur.length; i++) {
+            cur[i] += (target[i] - cur[i]) * 0.6 + (rnd.nextDouble() - 0.5) * jitter[i];
+        }
         HoneyReading r = new HoneyReading();
-        r.moisture = sM;
-        r.ph = sPh;
-        r.tds = sTds;
-        r.temp = sTemp;
-        r.r = clampI(sR + rnd.nextInt(5) - 2);
-        r.g = clampI(sG + rnd.nextInt(5) - 2);
-        r.b = clampI(sB + rnd.nextInt(5) - 2);
+        r.moisture = cur[0];
+        r.ph = cur[1];
+        r.tds = cur[2];
+        r.temp = cur[3];
+        r.r = clampI((int) Math.round(cur[4]));
+        r.g = clampI((int) Math.round(cur[5]));
+        r.b = clampI((int) Math.round(cur[6]));
         return r;
     }
 
+    // ---------- Real data smoothing (median) ----------
+    private double median(double[] v) {
+        double[] c = v.clone();
+        Arrays.sort(c);
+        int k = c.length;
+        return k % 2 == 1 ? c[k / 2] : (c[k / 2 - 1] + c[k / 2]) / 2;
+    }
+
+    private HoneyReading smooth(HoneyReading r) {
+        window.addLast(r);
+        if (window.size() > SMOOTH_N) window.removeFirst();
+        int n = window.size();
+        double[] m = new double[n], ph = new double[n], tds = new double[n], tp = new double[n];
+        double[] rr = new double[n], gg = new double[n], bb = new double[n];
+        int i = 0;
+        for (HoneyReading x : window) {
+            m[i] = x.moisture; ph[i] = x.ph; tds[i] = x.tds; tp[i] = x.temp;
+            rr[i] = x.r; gg[i] = x.g; bb[i] = x.b; i++;
+        }
+        HoneyReading a = new HoneyReading();
+        a.moisture = median(m);
+        a.ph = median(ph);
+        a.tds = median(tds);
+        a.temp = median(tp);
+        a.r = (int) Math.round(median(rr));
+        a.g = (int) Math.round(median(gg));
+        a.b = (int) Math.round(median(bb));
+        return a;
+    }
+
+    // ---------- BLE callbacks ----------
     @Override public void onStatus(String status, boolean isConnected) {
         connected = isConnected;
         lastStatus = status;
         vm.status.setValue(status);
         vm.connected.setValue(isConnected);
-        if (isConnected) stopSample(); else startSample();
+
+        if (isConnected) {
+            liveActive = true;                   // connect unama sample data nawathinawa
+            stopSample();
+        } else if (status.startsWith("Disconnected")) {
+            liveActive = false;                  // disconnect unama witharak ayeth sample data
+            gotLive = false;
+            window.clear();
+            startSample();
+        }
         updateChip();
     }
 
     @Override public void onReading(HoneyReading r) {
-
-        publish(r);
-
-        vm.result.setValue(HoneyAnalyzer.analyze(r));
-        vm.reading.setValue(r);
-
+        liveActive = true;                       // ESP32 eken real reading ekak awa
+        gotLive = true;
+        stopSample();                            // sample data kisiwita mix wenna ba
+        publish(smooth(r));
+        updateChip();
     }
 
     @SuppressLint("MissingPermission")
     @Override public void onDeviceFound(BluetoothDevice dev) {
         if (devices.contains(dev) || scanAdapter == null) return;
         devices.add(dev);
-        names.add(dev.getName() + "\n" + dev.getAddress());
+        String devName = dev.getName() != null ? dev.getName() : "Unknown device";
+        names.add(devName + "\n" + dev.getAddress());
         scanAdapter.notifyDataSetChanged();
     }
 

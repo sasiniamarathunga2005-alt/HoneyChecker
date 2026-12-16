@@ -29,18 +29,22 @@ public class HoneyAnalyzer {
         double lum = 0.299 * x.r + 0.587 * x.g + 0.114 * x.b;
 
         // ---- Sub scores (0-100) ----
-        double sMoist = trap(x.moisture, 10, 14, 18.5, 23);
-        double sPh    = trap(x.ph, 3.0, 3.4, 4.5, 5.2);
-        double sTds   = trap(x.tds, 20, 60, 400, 700);
+        double sMoist = trap(x.moisture, HoneyRanges.MOISTURE_MIN - 4, HoneyRanges.MOISTURE_MIN,
+                HoneyRanges.MOISTURE_MAX - 1.5, HoneyRanges.MOISTURE_MAX + 3);
+        double sPh    = trap(x.ph, HoneyRanges.PH_MIN - 0.4, HoneyRanges.PH_MIN,
+                HoneyRanges.PH_MAX, HoneyRanges.PH_MAX + 0.6);
+        double sTds   = trap(x.tds, HoneyRanges.TDS_MIN - 20, HoneyRanges.TDS_MIN,
+                HoneyRanges.TDS_MAX, HoneyRanges.TDS_MAX + 300);
         double sColor = trap(lum, 20, 50, 200, 245);
-        double sTemp  = trap(x.temp, 10, 20, 32, 45);
+        double sTemp  = trap(x.temp, HoneyRanges.TEMP_MIN - 10, HoneyRanges.TEMP_MIN,
+                HoneyRanges.TEMP_MAX, HoneyRanges.TEMP_MAX + 10);
 
         int score = (int) Math.round(sMoist * 0.35 + sPh * 0.20 + sTds * 0.25 + sColor * 0.10 + sTemp * 0.10);
 
         // ---- Adulteration rules ----
         int flags = 0;
-        if (x.ph < 3.2 || x.ph > 4.8) flags++;
-        if (x.tds < 30 || x.tds > 800) flags++;
+        if (x.ph < HoneyRanges.PH_MIN - 0.1 || x.ph > HoneyRanges.PH_MAX + 0.2) flags++;
+        if (x.tds < HoneyRanges.TDS_MIN / 2 || x.tds > HoneyRanges.TDS_MAX * 2) flags++;
         if (lum > 240) flags++;   // too clear -> sugar syrup
         boolean danger = x.moisture > 21 || flags >= 2 || (x.moisture > 20 && flags >= 1);
 

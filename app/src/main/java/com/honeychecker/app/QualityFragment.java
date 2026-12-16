@@ -11,11 +11,14 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.card.MaterialCardView;
 
-public class QualityFragment extends Fragment {
+public class QualityFragment extends Fragment
+{
 
-    public QualityFragment() { super(R.layout.fragment_quality); }
+    public QualityFragment() { super(R.layout.fragment_quality);
+    }
 
-    @Override public void onViewCreated(@NonNull View v, Bundle b) {
+    @Override public void onViewCreated(@NonNull View v, Bundle b)
+    {
         SharedViewModel vm = new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
 
         GaugeView gMoisture = v.findViewById(R.id.gMoisture);
@@ -31,7 +34,8 @@ public class QualityFragment extends Fragment {
         gTds.setup("TDS", "ppm", 0, 800, 60, 400);
         gTemp.setup("Temp", "°C", 0, 60, 20, 32);
 
-        vm.reading.observe(getViewLifecycleOwner(), r -> {
+        vm.reading.observe(getViewLifecycleOwner(), r ->
+        {
             if (r == null) return;
             gMoisture.setValue((float) r.moisture);
             gPh.setValue((float) r.ph);
@@ -42,5 +46,11 @@ public class QualityFragment extends Fragment {
         });
     }
 
+
+    private int clamp(int x) { return Math.max(0, Math.min(255, x));
+    }
+}
+
     private int clamp(int x) { return Math.max(0, Math.min(255, x)); }
 }
+

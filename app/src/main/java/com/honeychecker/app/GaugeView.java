@@ -7,6 +7,7 @@ import android.view.View;
 
 import java.util.Locale;
 
+
 public class GaugeView extends View {
     private final Paint arcBg = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint arcFg = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -39,9 +40,12 @@ public class GaugeView extends View {
         invalidate();
     }
 
-    public void setValue(float v) { value = v; hasValue = true; invalidate(); }
+    public void setValue(float v) { value = v; hasValue = true; invalidate();
+    }
 
-    @Override protected void onDraw(Canvas c) {
+    @Override protected void onDraw(Canvas c)
+
+    {
         float d = getResources().getDisplayMetrics().density;
         float w = getWidth(), h = getHeight();
         float stroke = 12 * d;
@@ -52,7 +56,8 @@ public class GaugeView extends View {
         rect.set(cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2);
         c.drawArc(rect, 150, 240, false, arcBg);
 
-        if (hasValue) {
+        if (hasValue)
+        {
             float f = Math.max(0f, Math.min(1f, (value - min) / (max - min)));
             boolean ok = value >= okFrom && value <= okTo;
             arcFg.setColor(Color.parseColor(ok ? "#2E7D32" : "#C62828"));
